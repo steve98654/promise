@@ -1,0 +1,334 @@
+---
+import Base from '../layouts/Base.astro';
+import Draft from '../components/Draft.astro';
+import { money, millions } from '../data/links';
+import budget from '../data/budget.json';
+
+const toc = [
+  ['summary', 'Summary'],
+  ['delegation', 'Our delegation'],
+  ['rules', 'How earmarks work'],
+  ['requests', 'Proposed FY2028 requests'],
+  ['timeline', 'Timeline'],
+  ['beyond', 'Beyond earmarks'],
+  ['risks', 'Risks and open questions'],
+  ['sources', 'Sources'],
+];
+
+const publicGrantTarget = budget.funding.find((f) => f.label.startsWith('Public grants'))!.values[7] as number;
+
+// Proposed FY2028 requests. Amounts are planning proposals, sized against the 5-year budget lines they relieve.
+const requests = [
+  {
+    name: 'Extended learning and STEM launch',
+    account: 'Dept. of Education, Innovation and Improvement (Fund for the Improvement of Education)',
+    bill: 'Labor-HHS-Education',
+    chamber: 'Senate (Booker, Kim). House (McIver) too if the new majority reopens Education accounts.',
+    applicant: 'Newark Public Schools (individual schools apply through their district)',
+    amount: 1500000,
+    pays: 'Year 1 to 2 extra hour, summer program, after-school tutoring and STEM labs with NJIT and Rutgers-Newark.',
+    relieves: 'Section B, extended learning (Year 1 alone is $1.16M).',
+  },
+  {
+    name: 'Family Resource Center and community wing',
+    account: 'HUD Community Development Fund, Economic Development Initiative (EDI)',
+    bill: 'Transportation-HUD',
+    chamber: 'House (McIver; Menendez if the site is in NJ-8) and Senate (Booker, Kim).',
+    applicant: 'City of Newark (House EDI takes governmental applicants only)',
+    amount: 2000000,
+    pays: 'Build-out of a public-facing Family Resource Center, food pantry and community rooms in the school building, open to neighborhood families.',
+    relieves: 'Section A, building renovation, FRC and pantry ($2.5M), as a second phase after award.',
+  },
+  {
+    name: 'School-based health and mental health suite',
+    account: 'HRSA Health Facilities Construction and Equipment',
+    bill: 'Labor-HHS-Education',
+    chamber: 'House (McIver) and Senate (Booker, Kim). The one Labor-HHS account the House took in FY2027.',
+    applicant: 'A Newark federally qualified health center partner that will run the suite',
+    amount: 1000000,
+    pays: 'Renovation and equipment for an exam room, counseling rooms and telehealth, operated by the health partner. No salaries.',
+    relieves: 'Section C, health and mental health partner services, and part of the renovation line.',
+  },
+  {
+    name: 'Parent workforce pathway',
+    account: 'Dept. of Labor, Employment and Training Administration (demonstration and pilot projects)',
+    bill: 'Labor-HHS-Education',
+    chamber: 'Senate (Booker, Kim). House if Labor accounts reopen.',
+    applicant: 'Essex County College or the Newark workforce board, with the Family Resource Center as the front door',
+    amount: 750000,
+    pays: 'GED, credential training and job placement for parents and caregivers, over two school years.',
+    relieves: 'Section C, FRC programs (GED, job training, benefits help).',
+  },
+];
+const totalAsk = requests.reduce((s, r) => s + r.amount, 0);
+
+const delegation = [
+  {
+    name: 'Rep. LaMonica McIver (D, NJ-10)',
+    role: 'Represents most of Newark. Former Newark Central Ward council president. Re-elected November 2026 with about 85%.',
+    ask: 'House Community Project Funding for HUD EDI and HRSA; a letter of support; a school visit once the site is set.',
+  },
+  {
+    name: 'Rep. Rob Menendez (D, NJ-8)',
+    role: 'Represents part of Newark. Re-elected November 2026. Relevant only if the chosen building is inside NJ-8.',
+    ask: 'Confirm the district line once the site is picked; if inside NJ-8, he carries the House requests instead.',
+  },
+  {
+    name: 'Sen. Cory Booker (D, NJ)',
+    role: 'Former mayor of Newark. Re-elected to a third full term in November 2026.',
+    ask: 'Senate Congressionally Directed Spending for all four requests, and a public champion for the school.',
+  },
+  {
+    name: 'Sen. Andy Kim (D, NJ)',
+    role: "New Jersey's junior senator since December 2024. Runs his own CDS portal alongside Booker's.",
+    ask: 'Co-request in the Senate; NJ senators often submit jointly, which strengthens a request.',
+  },
+];
+
+const timeline = [
+  ['Dec 2026 to Jan 2027', 'Now', 'Pick the building with Newark Public Schools. Confirm which House district it sits in. Line up the four applicants (NPS, City of Newark, health center, college or workforce board) and have each agree to sponsor.'],
+  ['Jan 3, 2027', '120th Congress convenes', 'Democrats are expected to hold both chambers. Expected Appropriations chairs: Rosa DeLauro (House), Patty Murray (Senate); Tammy Baldwin expected at Senate Labor-HHS-Education.'],
+  ['Jan to Feb 2027', 'Meet the offices', 'Meetings with the McIver, Booker and Kim district staff (and Menendez if needed). Collect letters of support: Mayor, Newark Board of Education, City Council resolution, Essex County, Rutgers-Newark, NJIT, community groups.'],
+  ['Feb to Mar 2027', 'Portals open', 'Watch for the House and Senate FY2028 guidance. For FY2027, offices opened in February and March 2026, and the Booker and Kim deadline was March 20, 2026: expect windows of a few weeks.'],
+  ['Mar to Apr 2027', 'Submit', 'Applicants file through each member office. Members choose which requests to send the committee and post them publicly.'],
+  ['May to Jul 2027', 'Markups', 'Committee bills and reports list funded projects. Follow up with offices before markup.'],
+  ['Oct 1, 2027', 'FY2028 starts', 'Recent years ran on stopgaps first: FY2026 was enacted Feb 3, 2026, and FY2027 is on a stopgap to March 19, 2027. Plan for funds enacted between late 2027 and spring 2028.'],
+  ['Spring 2028', 'FY2029 round', 'Second round of requests for Year 2 to 3 growth (grades 5 and 6), based on what was funded in FY2028.'],
+  ['2028', 'Grant agreements', 'Each agency contacts the applicant; paperwork, NEPA review (for HUD) and budgets take several months. Costs before the agreement are not reimbursed.'],
+  ['Fall 2028', 'School opens', 'Earmark money lands in Year 1 and Year 2, so it pays for launch programs and a phase-two build-out, not the pre-opening renovation.'],
+];
+---
+
+<Base title="Congress and earmarks · We Promise" description="Federal engagement and the earmark requests We Promise Newark will make to the 120th Congress.">
+  <p class="eyebrow">Federal engagement</p>
+  <h1>Congress and earmarks</h1>
+  <p class="page-intro">
+    How We Promise Newark will work with New Jersey's delegation in the 120th Congress, and the one-time
+    federal funding (earmarks) we propose to request for fiscal year 2028.
+  </p>
+  <Draft updated="17 Dec 2026" note="Proposed requests for committee review. No congressional office has been contacted; amounts and applicants are planning proposals." />
+
+  <nav class="toc" aria-label="On this page">
+    {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+
+  <section class="block" id="summary">
+    <h2>Summary</h2>
+    <div class="stats">
+      <div class="stat"><div class="num">{millions(totalAsk)}</div><div class="lbl">Proposed FY2028 earmark requests</div></div>
+      <div class="stat"><div class="num">4</div><div class="lbl">Requests across 2 spending bills</div></div>
+      <div class="stat"><div class="num">4</div><div class="lbl">Members of Congress to engage</div></div>
+      <div class="stat"><div class="num">Mar 2027</div><div class="lbl">Likely submission window</div></div>
+    </div>
+    <p class="callout">
+      The 120th Congress begins January 3, 2027, and its first appropriations round is fiscal year 2028.
+      We propose four requests worth {millions(totalAsk)} that pay for launch programs and a phase-two
+      build-out in the school's first two years. That covers the budget's whole public-grant target
+      ({millions(publicGrantTarget)}) with about {millions(totalAsk - publicGrantTarget)} to spare for one-time costs,
+      lightening the load on the Foundation and local funders. Earmarks are one-time money, so none of it
+      pays for anything that has to recur.
+    </p>
+  </section>
+
+  <section class="block" id="delegation">
+    <h2>Our delegation</h2>
+    <p class="prose">
+      Every earmark has to be requested by a member of Congress who represents the project. Officeholders below
+      were checked against the November 2026 results.
+    </p>
+    <div class="cards">
+      {delegation.map((d) => (
+        <div class="card member">
+          <h3>{d.name}</h3>
+          <p>{d.role}</p>
+          <p class="small"><strong>Our ask:</strong> {d.ask}</p>
+        </div>
+      ))}
+    </div>
+    <p class="small prose">
+      Rep. McIver faces a pending federal case from a May 2025 visit to the Delaney Hall immigration detention
+      center in Newark; an appeals court declined a rehearing in November 2026. It does not change her ability to
+      request funds, but it is a reason to build support across all three offices rather than rely on one.
+    </p>
+  </section>
+
+  <section class="block" id="rules">
+    <h2>How earmarks work</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Two names, one idea</h3>
+        <p>The House calls them Community Project Funding; the Senate calls them Congressionally Directed Spending. Both put a named project and amount into an annual spending bill.</p>
+      </div>
+      <div class="card">
+        <h3>Who can receive them</h3>
+        <p>Governments and nonprofits. No for-profits. Some accounts are narrower: House HUD EDI takes governmental applicants only. A school applies through its district.</p>
+      </div>
+      <div class="card">
+        <h3>Limits</h3>
+        <ul>
+          <li>Each House member gets a set number of requests (20 in FY2027).</li>
+          <li>All requests are posted publicly with the recipient, amount and purpose.</li>
+          <li>Members certify they have no financial interest.</li>
+          <li>Evidence of community support is required.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>The money</h3>
+        <p>One-time and paid by reimbursement through the agency, under normal federal grant rules. Costs incurred before the grant agreement are not reimbursed. HUD projects need an environmental (NEPA) review.</p>
+      </div>
+    </div>
+
+    <h3>Accounts that fit a school like ours</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Account</th><th>What it pays for</th><th>House FY2027</th><th>Senate FY2027</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Education: Innovation and Improvement (FIE)</strong></td><td>K-12, early childhood and special education programs. Minor remodeling only.</td><td>Not offered</td><td>Yes: districts, colleges, nonprofits</td></tr>
+          <tr><td><strong>HUD Economic Development Initiative</strong></td><td>Public and community facilities, including renovating school buildings and community centers. Must mainly benefit low- and moderate-income people. No operating costs.</td><td>Yes: governments and public colleges</td><td>Yes</td></tr>
+          <tr><td><strong>HRSA Health Facilities</strong></td><td>Construction, renovation and equipment for health and mental health care. No salaries or land. Senate cap $15M.</td><td>Yes (new in FY2027)</td><td>Yes</td></tr>
+          <tr><td><strong>Labor: Employment and Training</strong></td><td>Job training and placement with mostly direct services. No construction.</td><td>Not offered</td><td>Yes</td></tr>
+          <tr><td><strong>SAMHSA</strong></td><td>Substance use treatment and prevention only (FY2027).</td><td>Not offered</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small prose">
+      Under Republican majorities the House dropped Education and Labor accounts from its earmarks. With
+      Democrats expected to lead the House in 2027, those may return for FY2028; we will know when the new
+      chair issues guidance, likely in February 2027. If they do, Rep. McIver can mirror the Senate Education
+      and Labor requests.
+    </p>
+  </section>
+
+  <section class="block" id="requests">
+    <h2>Proposed FY2028 requests</h2>
+    <p class="prose">
+      Sized against the <a href="/budget/">5-year budget</a>: each request relieves a line that would
+      otherwise fall on the Foundation and local funders. Ranges seen in recent years for comparable projects run
+      from about $0.5M to $3M, so these sit in the middle.
+    </p>
+    <div class="cards">
+      {requests.map((r, i) => (
+        <div class="card req">
+          <p class="eyebrow">Request {i + 1} · {r.bill}</p>
+          <h3>{r.name}</h3>
+          <p class="amount">{money(r.amount)}</p>
+          <p><strong>Account:</strong> {r.account}</p>
+          <p><strong>Applicant:</strong> {r.applicant}</p>
+          <p><strong>Requested by:</strong> {r.chamber}</p>
+          <p><strong>Pays for:</strong> {r.pays}</p>
+          <p class="small"><strong>Budget line it relieves:</strong> {r.relieves}</p>
+        </div>
+      ))}
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Request</th><th>Applicant</th><th>Bill</th><th class="num">Amount</th></tr></thead>
+        <tbody>
+          {requests.map((r) => (
+            <tr><td>{r.name}</td><td>{r.applicant.split(' (')[0]}</td><td>{r.bill}</td><td class="num">{money(r.amount)}</td></tr>
+          ))}
+          <tr><td><strong>Total</strong></td><td></td><td></td><td class="num"><strong>{money(totalAsk)}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small prose">
+      The same project can be requested in both chambers, which improves its odds; the final bill usually funds
+      one version. Expect some requests to be cut or reduced, so the budget should not count on any of this
+      money until it is enacted.
+    </p>
+
+    <h3>What each request needs</h3>
+    <ul class="prose">
+      <li>A committed applicant with a federal registration (SAM.gov and a Unique Entity ID) and grant staff.</li>
+      <li>A one-page project description, budget, and the population served (Newark students and families, income data for HUD).</li>
+      <li>Letters of support: Mayor, Board of Education, City Council resolution, Essex County, partner colleges, health and community groups.</li>
+      <li>Proof the project can start within about a year of award, and for HUD a site the City controls.</li>
+      <li>A plan to sustain the work after the one-time money ends (the philanthropy budget).</li>
+    </ul>
+  </section>
+
+  <section class="block" id="timeline">
+    <h2>Timeline</h2>
+    <p class="prose">Estimated from the FY2027 cycle. Dates will firm up when the new committee guidance is issued.</p>
+    <ol class="tl">
+      {timeline.map(([when, what, detail]) => (
+        <li>
+          <span class="when">{when}</span>
+          <div><strong>{what}.</strong> {detail}</div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="block" id="beyond">
+    <h2>Beyond earmarks</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Programmatic requests</h3>
+        <p>Ask the delegation to back funding levels for programs our school would compete for: Full-Service Community Schools, 21st Century Community Learning Centers, Promise Neighborhoods, and school-based mental health grants.</p>
+      </div>
+      <div class="card">
+        <h3>Letters for competitive grants</h3>
+        <p>When Newark Public Schools or partners apply for federal competitive grants (for example Full-Service Community Schools), ask each office for a support letter.</p>
+      </div>
+      <div class="card">
+        <h3>Visits and visibility</h3>
+        <p>Invite members to the groundbreaking and opening day, and to see the Akron school with us. A joint visit with the Foundation would make Newark the national showcase.</p>
+      </div>
+      <div class="card">
+        <h3>Who owns this</h3>
+        <p>A federal relations lead on the <a href="/committee/">planning committee</a>, reporting to Nicole Newman, keeps one tracker of contacts, requests and deadlines.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="risks">
+    <h2>Risks and open questions</h2>
+    <ul class="prose">
+      <li><strong>Timing.</strong> Earmark money arrives after opening, so the pre-opening renovation still needs philanthropy or NPS capital funds.</li>
+      <li><strong>Site first.</strong> The building decides the House district, the HUD applicant and whether EDI fits. Nothing can be filed until it is chosen.</li>
+      <li><strong>Federal education turmoil.</strong> The Education Department was cut back sharply in 2025 and 2026, and some grants were delayed or held. Expect slower agreements.</li>
+      <li><strong>Stopgaps.</strong> Full-year stopgap bills carry no earmarks (FY2025 had none). A long stopgap could delay or erase a round.</li>
+      <li><strong>Applicant capacity.</strong> Federal reimbursement grants need grant accounting. Confirm each applicant can carry the paperwork.</li>
+      <li><strong>Brand.</strong> Requests go out under the Newark applicants' names, not the Foundation's, until it has agreed to partner.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="sources">
+    <h2>Sources</h2>
+    <ul class="small prose">
+      <li><a href="https://www.appropriations.senate.gov/imo/media/doc/fy_2027_full_committee_general_guidance.pdf">Senate Appropriations, FY2027 general guidance</a></li>
+      <li><a href="https://www.kim.senate.gov/wp-content/uploads/2026/03/Sen_Kim_FY2027-CDS_Guidance.pdf">Sen. Kim, FY2027 CDS account guidance</a></li>
+      <li><a href="https://www.njlm.org/m/newsflash/home/detail/3740">NJ League of Municipalities: Booker and Kim open CDS applications (deadline March 20, 2026)</a></li>
+      <li><a href="https://himes.house.gov/wp-content/uploads/2026/03/fy27-himes-cpf-guide.pdf">House FY2027 Community Project Funding eligible accounts (Rep. Himes guide)</a></li>
+      <li><a href="https://www.nationalspecialdistricts.org/2-3-26-tfg-special-report-fy-2026-appropriations">FY2026 appropriations enacted February 3, 2026, with earmarks</a></li>
+      <li><a href="https://approps.ai/analysis/fy2027-budget-status-12-spending-bills">FY2027 appropriations status (stopgap to March 19, 2027)</a></li>
+      <li><a href="https://newjerseymonitor.com/2026/11/06/nj-democrats-election-day-2026/">New Jersey Monitor: November 2026 results (Booker, McIver, Menendez)</a></li>
+      <li><a href="https://learningforward.org/2026/11/06/the-midterms-post-election-update/">Learning Forward: 120th Congress control and expected Appropriations leaders</a></li>
+      <li><a href="https://www.upi.com/Top_News/US/2026/11/20/appeals-court-denies-lamonica-mciver-full-panel-review-delaney-hall/5931795185830/">UPI: appeals court declines rehearing in McIver case (November 2026)</a></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  .toc a {
+    background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+    text-decoration: none; color: var(--navy); font-weight: 600; font-size: 0.88rem;
+  }
+  section.block { scroll-margin-top: 16px; }
+  section.block h3 { margin-top: 26px; }
+  .card h3 { margin-top: 0; }
+  .member { border-top: 5px solid var(--navy); }
+  .req { border-top: 5px solid var(--gold); }
+  .req .eyebrow { font-size: 0.72rem; }
+  .req .amount { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin: 2px 0 8px; }
+  .tl { list-style: none; padding: 0; margin: 18px 0; max-width: 860px; border-left: 3px solid var(--gold); }
+  .tl li { display: grid; grid-template-columns: 170px 1fr; gap: 6px 16px; padding: 10px 0 10px 18px; position: relative; }
+  .tl li::before {
+    content: ''; position: absolute; left: -8px; top: 16px; width: 13px; height: 13px;
+    border-radius: 50%; background: var(--navy); border: 2px solid var(--gold);
+  }
+  .tl .when { font-weight: 800; color: var(--brick); }
+  @media (max-width: 640px) { .tl li { grid-template-columns: 1fr; } }
+</style>
